@@ -1,0 +1,16 @@
+name: Checks
+on: [pull_request]
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install pytest ruff six "numpy<2" "pandas<2" mhcgnomes==1.7.0
+      - run: ruff check --select F601 downloads-generation/data_curated/curate_ms_by_pmid.py
+      - run: python -m pytest -q test/test_common.py

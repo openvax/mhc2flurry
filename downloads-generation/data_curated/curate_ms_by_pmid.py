@@ -375,7 +375,6 @@ def handle_pmid_31495665(filename):
         "HLA-DR_SILAC_Donor1_UVovernight": "",
         "HLA-DR_SILAC_Donor2_DC_UV_16hr": "",
         "HLA-DR_SILAC_Donor2_DC_UV_24hr": "",
-        "HLA-DR_Spleen": "L243 (HLA-DR)",
         "HLA-DR_Spleen": "",
         "MAPTAC_A*02:01": "",
         "MAPTAC_A*11:01": "",
@@ -469,19 +468,20 @@ def handle_pmid_31611696(data_s1_filename, data_s2_filename):
     info_df = pandas.DataFrame(rows, columns=["kind", "sample_type", "hla"])
     info_df = info_df.set_index("kind")
 
+    sample_names = {
+        "3830NJF": "3830-NJF",
+        "3865DM": "3865-DM",
+        "3912BAM": "3912-BAM",
+        "CD165_ IFNg": "CD165_IFNg",
+    }
+
     # Data S1
     renames = {
         c : c.replace("Intensity", "").replace("_II", "").strip()
         for c in data_s1.columns if c.startswith("Intensity")
     }
 
-    data_s1 = data_s1[sorted(renames)].rename(columns=renames).rename(columns={
-        "3830NJF": "3830-NJF",
-        "3865DM": "3865-DM",
-        "3912BAM": "3912-BAM",
-        "3865DM": "3865-DM",
-        "CD165_ IFNg": "CD165_IFNg",
-    })
+    data_s1 = data_s1[sorted(renames)].rename(columns=renames).rename(columns=sample_names)
 
     result1_df = data_s1.stack().reset_index()
     result1_df.columns = ["peptide", "sample_id", "intensity"]
@@ -511,13 +511,7 @@ def handle_pmid_31611696(data_s1_filename, data_s2_filename):
         for c in data_s2.columns if c.startswith("Intensity")
     }
 
-    data_s2 = data_s2[sorted(renames)].rename(columns=renames).rename(columns={
-        "3830NJF": "3830-NJF",
-        "3865DM": "3865-DM",
-        "3912BAM": "3912-BAM",
-        "3865DM": "3865-DM",
-        "CD165_ IFNg": "CD165_IFNg",
-    })
+    data_s2 = data_s2[sorted(renames)].rename(columns=renames).rename(columns=sample_names)
     result2_df = data_s2.stack().reset_index()
     result2_df.columns = ["peptide", "sample_id", "intensity"]
     result2_df["kind"] = result2_df.sample_id.str.replace(
